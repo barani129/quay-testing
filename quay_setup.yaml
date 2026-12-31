@@ -1,20 +1,22 @@
 - name: Configure Quay Registry
   hosts: localhost
   gather_facts: false
+  module_defaults:
+    group/infra.quay_configuration.quay:
+      quay_host: "{{ quay_host }}"
+      quay_username: "{{ quay_username }}"
+      quay_password: "{{ quay_password }}"
+      validate_certs: false
+
   tasks:
     - name: Create organization
       infra.quay_configuration.quay_organization:
         name: "myorg"
         email: "admin@example.com"
         state: present
-        quay_host: "{{ quay_host }}"
-        quay_token: "{{ quay_token }}"
-        validate_certs: "{{ validate_certs }}"
+
     - name: Create repository
       infra.quay_configuration.quay_repository:
         name: "myorg/my-app"
         visibility: private
         state: present
-        quay_host: "{{ quay_host }}"
-        quay_token: "{{ quay_token }}"
-        quay_validate_certs: "{{ quay_validate_certs }}"
