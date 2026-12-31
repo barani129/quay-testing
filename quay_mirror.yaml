@@ -8,10 +8,8 @@
       quay_username: "{{ quay_username }}"
       quay_password: "{{ quay_password }}"
       validate_certs: false
-
   vars:
     org_name: "myorg"
-
   tasks:
     # Step 1: Create a robot account for the mirror sync process
     - name: Create robot account for mirroring
