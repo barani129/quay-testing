@@ -9,8 +9,7 @@
         state: present
         quay_host: "{{ quay_host }}"
         quay_token: "{{ quay_token }}"
-        quay_validate_certs: "{{ quay_validate_certs }}"
-
+        validate_certs: "{{ validate_certs }}"
     - name: Create repository
       infra.quay_configuration.quay_repository:
         name: "myorg/my-app"
