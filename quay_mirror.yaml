@@ -8,8 +8,6 @@
       quay_username: "{{ quay_username }}"
       quay_password: "{{ quay_password }}"
       validate_certs: false
-  vars:
-    org_name: "myorg"
   tasks:
     # Step 1: Create a robot account for the mirror sync process
     - name: Create robot account for mirroring
@@ -51,6 +49,7 @@
         is_enabled: true
 
   vars:
+    org_name: "myorg"
     mirror_repos:
       - repo_name: ubi9
         external_ref: "registry.redhat.io/ubi9/ubi"
