@@ -1,0 +1,75 @@
+---
+- name: Configure Quay Repository Mirroring
+  hosts: localhost
+  gather_facts: false
+  module_defaults:
+    group/infra.quay_configuration.quay:
+      quay_host: "{{ quay_host }}"
+      quay_username: "{{ quay_username }}"
+      quay_password: "{{ quay_password }}"
+      validate_certs: false
+
+  vars:
+    org_name: "myorg"
+
+  tasks:
+    # Step 1: Create a robot account for the mirror sync process
+    - name: Create robot account for mirroring
+      infra.quay_configuration.quay_robot:
+        name: "{{ org_name }}+mirror_bot"
+        description: "Robot account for repository mirroring"
+        state: present
+
+    # Step 2: Create the target repositories (must exist before mirroring)
+    - name: Create mirror target repositories
+      infra.quay_configuration.quay_repository:
+        name: "{{ org_name }}/{{ item.repo_name }}"
+        visibility: private
+        description: "Mirror of {{ item.external_ref }}"
+        state: present
+      loop: "{{ mirror_repos }}"
+
+    # Step 3: Configure mirroring on each repository
+    - name: Configure repository mirrors
+      infra.quay_configuration.quay_repository_mirror:
+        name: "{{ org_name }}/{{ item.repo_name }}"
+        external_reference: "{{ item.external_ref }}"
+        robot_username: "{{ org_name }}+mirror_bot"
+        image_tags: "{{ item.tags }}"
+        sync_interval: "{{ item.sync_interval | default('24h') }}"
+        is_enabled: true
+      loop: "{{ mirror_repos }}"
+
+    - name: Configure authenticated mirror
+      infra.quay_configuration.quay_repository_mirror:
+        name: "{{ org_name }}/ubi9"
+        external_reference: "registry.redhat.io/ubi9/ubi"
+        robot_username: "{{ org_name }}+mirror_bot"
+        external_registry_username: "{{ ext_registry_username }}"
+        external_registry_password: "{{ ext_registry_password }}"
+        image_tags:
+          - "latest"
+        sync_interval: "24h"
+        is_enabled: true
+
+  vars:
+    mirror_repos:
+      - repo_name: ubi9
+        external_ref: "registry.redhat.io/ubi9/ubi"
+        tags:
+          - "latest"
+          - "9.4"
+        sync_interval: "24h"
+
+      - repo_name: ubi9-minimal
+        external_ref: "registry.redhat.io/ubi9/ubi-minimal"
+        tags:
+          - "latest"
+        sync_interval: "24h"
+
+      - repo_name: nginx
+        external_ref: "docker.io/library/nginx"
+        tags:
+          - "latest"
+          - "stable"
+        sync_interval: "12h"
